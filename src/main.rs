@@ -5,7 +5,7 @@ use std::{env, process};
 
 mod tools;
 
-use crate::tools::{Tool, read::ReadTool};
+use crate::tools::{Tool, parse_tool, read::ReadTool};
 
 #[derive(Parser)]
 #[command(author, version, about)]
@@ -50,6 +50,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     eprintln!("Logs from your program will appear here!");
 
+    let resp_msg = &response["choices"][0]["message"];
+    if let Some(tool_calls) = resp_msg.get("tool_calls")
+        && let Some(tool_calls) = tool_calls.as_array()
+    {
+        for tool_call in tool_calls {
+            match parse_tool(tool_call) {
+                Ok(tool_call) => {
+                    if let Err(err) = tool_call.execute().await {
+                        eprintln!("{}", err);
+                    }
+                }
+                Err(err) => eprintln!("{}", err),
+            }
+        }
+    }
     if let Some(content) = response["choices"][0]["message"]["content"].as_str() {
         println!("{}", content);
     }
