@@ -3,6 +3,10 @@ use clap::Parser;
 use serde_json::{Value, json};
 use std::{env, process};
 
+mod tools;
+
+use crate::tools::{Tool, read::ReadTool};
+
 #[derive(Parser)]
 #[command(author, version, about)]
 struct Args {
@@ -39,6 +43,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             ],
             "model": "anthropic/claude-haiku-4.5",
+            "tools": [ReadTool::func_desc()]
         }))
         .await?;
 
