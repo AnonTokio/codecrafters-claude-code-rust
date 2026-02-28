@@ -3,11 +3,15 @@ pub mod read;
 use std::collections::HashMap;
 
 use anyhow::{Ok, Result, anyhow};
+
 use read::ReadTool;
 
 pub trait Tool {
     fn func_desc() -> serde_json::Value;
-   async fn execute(&self) -> Result<()>;
+    fn id(&self) -> &str;
+    fn name(&self) -> &str;
+    fn arguments(&self) -> String;
+    async fn execute(&self) -> Result<String>;
 }
 
 pub fn parse_tool(tool_call: &serde_json::Value) -> Result<Box<impl Tool>> {

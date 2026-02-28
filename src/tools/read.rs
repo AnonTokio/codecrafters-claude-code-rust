@@ -41,15 +41,26 @@ impl Tool for ReadTool {
         })
     }
 
-    async fn execute(&self) -> Result<()> {
+    fn id(&self) -> &str {
+        &self.id
+    }
+
+    fn name(&self) -> &str {
+        "Read"
+    }
+
+    fn arguments(&self) -> String {
+        json!({"file_path": self.file_path}).to_string()
+    }
+
+    async fn execute(&self) -> Result<String> {
         if !self.file_path.exists() {
             Err(anyhow!("{} does not exits", self.file_path.display()))
         } else if !self.file_path.is_file() {
             Err(anyhow!("{} is not a file", self.file_path.display()))
         } else {
             let content = fs::read_to_string(&self.file_path).await?;
-            print!("{}", content);
-            Ok(())
+            Ok(content)
         }
     }
 }

@@ -1,0 +1,48 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug bin",
+            "type": "lldb",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/debug",
+            "envFile": "${workspaceFolder}/.env",
+            "program": "${workspaceFolder}/debug/debug/codecrafters-claude-code",
+            "args": [
+                "-p",
+                "Find the chemical expiry period in months from README.md. Respond with only a number."
+            ],
+        },
+        {
+            "name": "Debug executable 'codecrafters-claude-code'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "cwd": "${workspaceFolder}/debug",
+                "args": [
+                    "run",
+                    "--bin=codecrafters-claude-code"
+                ]
+            },
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "-p",
+                "Find the chemical expiry period in months from README.md. Respond with only a number."
+            ],
+        },
+        {
+            "name": "Debug unit tests in executable 'codecrafters-claude-code'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--bin=codecrafters-claude-code"
+                ]
+            }
+        },
+    ]
+}
