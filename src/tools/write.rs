@@ -74,6 +74,11 @@ impl Tool for WriteTool {
         if self.file_path.is_dir() {
             Err(anyhow!("{} is a directory", self.file_path.display()))
         } else {
+            if let Some(parent) = self.file_path.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                fs::create_dir_all(parent).await?;
+            }
             fs::write(&self.file_path, &self.content).await?;
             Ok("".to_string())
         }

@@ -42,8 +42,8 @@ fn init_client() -> Client<OpenAIConfig> {
 fn build_request(messages: &[Value]) -> Value {
     json!({
         "messages": messages,
-        // "model": "anthropic/claude-haiku-4.5",
-        "model": "upstage/solar-pro-3:free",
+        "model": "anthropic/claude-haiku-4.5",
+        // "model": "upstage/solar-pro-3:free",
         // "model": "gemini-3-flash-preview-free",
         // "model": "coding-glm-5-free",
         "tools": [*tools::read::FUNC_DESC, *tools::write::FUNC_DESC]
