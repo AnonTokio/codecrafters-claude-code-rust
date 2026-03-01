@@ -16,11 +16,19 @@ struct Args {
 }
 
 fn init_client() -> Client<OpenAIConfig> {
-    let base_url = env::var("OPENROUTER_BASE_URL")
-        .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
+    // let base_url = env::var("OPENROUTER_BASE_URL")
+    //     .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
 
-    let api_key = env::var("OPENROUTER_API_KEY").unwrap_or_else(|_| {
-        eprintln!("OPENROUTER_API_KEY is not set");
+    // let api_key = env::var("OPENROUTER_API_KEY").unwrap_or_else(|_| {
+    //     eprintln!("OPENROUTER_API_KEY is not set");
+    //     process::exit(1);
+    // });
+
+    let base_url =
+        env::var("AIHUBMIX_BASE_URL").unwrap_or_else(|_| "https://aihubmix.com/v1".to_string());
+
+    let api_key = env::var("AIHUBMIX_API_KEY").unwrap_or_else(|_| {
+        eprintln!("AIHUBMIX_API_KEY is not set");
         process::exit(1);
     });
 
@@ -34,10 +42,10 @@ fn init_client() -> Client<OpenAIConfig> {
 fn build_request(messages: &[Value]) -> Value {
     json!({
         "messages": messages,
-        "model": "anthropic/claude-haiku-4.5",
-        // "model": "stepfun/step-3.5-flash:free",
-        // "model": "arcee-ai/trinity-large-preview:free",
-        // "model": "nvidia/nemotron-3-nano-30b-a3b:free",
+        // "model": "anthropic/claude-haiku-4.5",
+        // "model": "upstage/solar-pro-3:free",
+        // "model": "gemini-3-flash-preview-free",
+        "model": "coding-glm-5-free",
         "tools": [ReadTool::func_desc()]
     })
 }
@@ -48,7 +56,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let client = init_client();
 
-    let mut messages = vec![json!({"role":"user","content":args.prompt})];
+    let mut messages = vec![json!({"role": "user", "content": args.prompt})];
+    dbg!(&messages);
 
     let mut response: Value = client.chat().create_byot(build_request(&messages)).await?;
     let mut resp_msg = &response["choices"][0]["message"];
@@ -87,15 +96,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
 
-        let assistant_msg = json!({
+        let assistant_message = json!({
             "role": "assistant",
             "content": resp_msg.get("content").unwrap_or(&Value::Null),
             "tool_calls": assistant_tool_calls
         });
-        messages.push(assistant_msg);
-        messages.append(&mut tool_messages);
 
-        dbg!(&messages);
+        dbg!(&assistant_message);
+        dbg!(&tool_messages);
+
+        messages.push(assistant_message);
+        messages.append(&mut tool_messages);
 
         let request_message = build_request(&messages);
         response = client.chat().create_byot(request_message).await?;
@@ -103,11 +114,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         dbg!(&resp_msg);
     }
 
-    resp_msg = &response["choices"][0]["message"];
-    dbg!(&resp_msg);
-
     let content = &resp_msg["content"];
-    messages.push(json!({"role": "assistant", "content": content}));
+    let assistant_message = json!({"role": "assistant", "content": content});
+    dbg!(&assistant_message);
+
+    messages.push(assistant_message);
 
     if let Some(s) = content.as_str() {
         println!("{}", s);

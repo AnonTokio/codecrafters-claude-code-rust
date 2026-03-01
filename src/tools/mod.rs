@@ -1,4 +1,5 @@
 pub mod read;
+pub mod write;
 
 use std::collections::HashMap;
 
@@ -24,7 +25,7 @@ pub fn parse_tool(tool_call: &serde_json::Value) -> Result<Box<impl Tool>> {
             "Read" => {
                 let arguments: HashMap<&str, &str> = serde_json::from_str(arguments)?;
                 if let Some(file_path) = arguments.get("file_path") {
-                    Ok(Box::new(ReadTool::new(id.to_string(), file_path)))
+                    Ok(Box::new(ReadTool::new(id, file_path)))
                 } else {
                     Err(anyhow!(
                         "Missing function Read's `file_path` argument: {:#?}",

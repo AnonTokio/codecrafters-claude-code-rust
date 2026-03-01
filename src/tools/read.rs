@@ -12,9 +12,9 @@ pub struct ReadTool {
 }
 
 impl ReadTool {
-    pub fn new(id: String, file_path: impl Into<PathBuf>) -> ReadTool {
+    pub fn new(id: impl Into<String>, file_path: impl Into<PathBuf>) -> ReadTool {
         ReadTool {
-            id,
+            id: id.into(),
             file_path: file_path.into(),
         }
     }
@@ -50,7 +50,10 @@ impl Tool for ReadTool {
     }
 
     fn arguments(&self) -> String {
-        json!({"file_path": self.file_path}).to_string()
+        json!({
+            "file_path": self.file_path
+        })
+        .to_string()
     }
 
     async fn execute(&self) -> Result<String> {

@@ -5,18 +5,6 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug bin",
-            "type": "lldb",
-            "request": "launch",
-            "cwd": "${workspaceFolder}/debug",
-            "envFile": "${workspaceFolder}/.env",
-            "program": "${workspaceFolder}/debug/debug/codecrafters-claude-code",
-            "args": [
-                "-p",
-                "Find the chemical expiry period in months from README.md. Respond with only a number."
-            ],
-        },
-        {
             "name": "Debug executable 'codecrafters-claude-code'",
             "type": "lldb",
             "request": "launch",
