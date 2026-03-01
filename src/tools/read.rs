@@ -1,52 +1,59 @@
 use std::path::PathBuf;
 
 use anyhow::{Ok, Result, anyhow};
+use lazy_static::lazy_static;
 use serde_json::json;
 use tokio::fs;
 
 use crate::tools::Tool;
 
+pub static NAME: &str = "Read";
+lazy_static! {
+    pub static ref FUNC_DESC: serde_json::Value = json!({
+      "type": "function",
+      "function": {
+        "name": "Read",
+        "description": "Read and return the contents of a file",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "type": "string",
+              "description": "The path to the file to read"
+            }
+          },
+          "required": ["file_path"]
+        }
+      }
+    });
+}
+
+#[derive(Debug)]
 pub struct ReadTool {
     id: String,
     file_path: PathBuf,
 }
 
 impl ReadTool {
-    pub fn new(id: impl Into<String>, file_path: impl Into<PathBuf>) -> ReadTool {
+    pub fn new(id: &str, file_path: impl Into<PathBuf>) -> ReadTool {
         ReadTool {
-            id: id.into(),
+            id: id.to_string(),
             file_path: file_path.into(),
         }
     }
 }
 
 impl Tool for ReadTool {
-    fn func_desc() -> serde_json::Value {
-        json!({
-          "type": "function",
-          "function": {
-            "name": "Read",
-            "description": "Read and return the contents of a file",
-            "parameters": {
-              "type": "object",
-              "properties": {
-                "file_path": {
-                  "type": "string",
-                  "description": "The path to the file to read"
-                }
-              },
-              "required": ["file_path"]
-            }
-          }
-        })
+    fn func_desc(&self) -> &'static serde_json::Value {
+        &FUNC_DESC
+    }
+
+    fn name(&self) -> &'static str {
+        NAME
     }
 
     fn id(&self) -> &str {
         &self.id
-    }
-
-    fn name(&self) -> &str {
-        "Read"
     }
 
     fn arguments(&self) -> String {

@@ -5,30 +5,85 @@ use std::collections::HashMap;
 
 use anyhow::{Ok, Result, anyhow};
 
-use read::ReadTool;
+use crate::tools::{read::ReadTool, write::WriteTool};
 
 pub trait Tool {
-    fn func_desc() -> serde_json::Value;
+    fn func_desc(&self) -> &'static serde_json::Value;
+    fn name(&self) -> &'static str;
     fn id(&self) -> &str;
-    fn name(&self) -> &str;
     fn arguments(&self) -> String;
     async fn execute(&self) -> Result<String>;
 }
 
-pub fn parse_tool(tool_call: &serde_json::Value) -> Result<Box<impl Tool>> {
+#[derive(Debug)]
+pub enum ToolCall {
+    Read(ReadTool),
+    Write(WriteTool),
+}
+
+impl Tool for ToolCall {
+    fn func_desc(&self) -> &'static serde_json::Value {
+        match self {
+            ToolCall::Read(t) => t.func_desc(),
+            ToolCall::Write(t) => t.func_desc(),
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        match self {
+            ToolCall::Read(t) => t.name(),
+            ToolCall::Write(t) => t.name(),
+        }
+    }
+
+    fn id(&self) -> &str {
+        match self {
+            ToolCall::Read(t) => t.id(),
+            ToolCall::Write(t) => t.id(),
+        }
+    }
+
+    fn arguments(&self) -> String {
+        match self {
+            ToolCall::Read(t) => t.arguments(),
+            ToolCall::Write(t) => t.arguments(),
+        }
+    }
+
+    async fn execute(&self) -> Result<String> {
+        match self {
+            ToolCall::Read(t) => t.execute().await,
+            ToolCall::Write(t) => t.execute().await,
+        }
+    }
+}
+
+pub fn parse_tool(tool_call: &serde_json::Value) -> Result<ToolCall> {
     if let Some(id) = tool_call.get("id").and_then(|v| v.as_str())
         && let Some(func) = tool_call.get("function")
         && let Some(name) = func.get("name").and_then(|v| v.as_str())
         && let Some(arguments) = func.get("arguments").and_then(|v| v.as_str())
     {
+        let arguments: HashMap<&str, &str> = serde_json::from_str(arguments)?;
         match name {
             "Read" => {
-                let arguments: HashMap<&str, &str> = serde_json::from_str(arguments)?;
                 if let Some(file_path) = arguments.get("file_path") {
-                    Ok(Box::new(ReadTool::new(id, file_path)))
+                    Ok(ToolCall::Read(ReadTool::new(id, file_path)))
                 } else {
                     Err(anyhow!(
                         "Missing function Read's `file_path` argument: {:#?}",
+                        arguments
+                    ))
+                }
+            }
+            "Write" => {
+                if let Some(file_path) = arguments.get("file_path")
+                    && let Some(content) = arguments.get("content")
+                {
+                    Ok(ToolCall::Write(WriteTool::new(id, file_path, content)))
+                } else {
+                    Err(anyhow!(
+                        "Missing function Write's `file_path` or `content` arguments: {:#?}",
                         arguments
                     ))
                 }

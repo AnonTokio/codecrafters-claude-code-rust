@@ -6,7 +6,7 @@ use std::{env, process};
 // mod message;
 mod tools;
 
-use crate::tools::{Tool, parse_tool, read::ReadTool};
+use crate::tools::{Tool, parse_tool};
 
 #[derive(Parser)]
 #[command(author, version, about)]
@@ -16,21 +16,21 @@ struct Args {
 }
 
 fn init_client() -> Client<OpenAIConfig> {
-    // let base_url = env::var("OPENROUTER_BASE_URL")
-    //     .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
+    let base_url = env::var("OPENROUTER_BASE_URL")
+        .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
 
-    // let api_key = env::var("OPENROUTER_API_KEY").unwrap_or_else(|_| {
-    //     eprintln!("OPENROUTER_API_KEY is not set");
-    //     process::exit(1);
-    // });
-
-    let base_url =
-        env::var("AIHUBMIX_BASE_URL").unwrap_or_else(|_| "https://aihubmix.com/v1".to_string());
-
-    let api_key = env::var("AIHUBMIX_API_KEY").unwrap_or_else(|_| {
-        eprintln!("AIHUBMIX_API_KEY is not set");
+    let api_key = env::var("OPENROUTER_API_KEY").unwrap_or_else(|_| {
+        eprintln!("OPENROUTER_API_KEY is not set");
         process::exit(1);
     });
+
+    // let base_url =
+    //     env::var("AIHUBMIX_BASE_URL").unwrap_or_else(|_| "https://aihubmix.com/v1".to_string());
+
+    // let api_key = env::var("AIHUBMIX_API_KEY").unwrap_or_else(|_| {
+    //     eprintln!("AIHUBMIX_API_KEY is not set");
+    //     process::exit(1);
+    // });
 
     let config = OpenAIConfig::new()
         .with_api_base(base_url)
@@ -43,16 +43,17 @@ fn build_request(messages: &[Value]) -> Value {
     json!({
         "messages": messages,
         // "model": "anthropic/claude-haiku-4.5",
-        // "model": "upstage/solar-pro-3:free",
+        "model": "upstage/solar-pro-3:free",
         // "model": "gemini-3-flash-preview-free",
-        "model": "coding-glm-5-free",
-        "tools": [ReadTool::func_desc()]
+        // "model": "coding-glm-5-free",
+        "tools": [*tools::read::FUNC_DESC, *tools::write::FUNC_DESC]
     })
 }
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
+    // tools::read::FUNC_DESC::<tools::read::FUNC_DESC>::
 
     let client = init_client();
 
