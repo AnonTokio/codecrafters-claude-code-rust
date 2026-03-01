@@ -63,7 +63,17 @@ impl Tool for BashTool {
     }
 
     async fn execute(&self) -> Result<String> {
-        let output = process::Command::new(&self.command).output()?;
+        #[cfg(target_os = "windows")]
+        let output = process::Command::new("cmd")
+            .arg("/C")
+            .arg(&self.command)
+            .output()?;
+        #[cfg(not(target_os = "windows"))]
+        let output = process::Command::new("sh")
+            .arg("-c")
+            .arg(&self.command)
+            .output()?;
+
         let exec_res = format!(
             "stdout: {}\nstderr: {}",
             String::from_utf8_lossy(&output.stdout),
