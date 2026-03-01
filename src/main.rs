@@ -71,7 +71,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut assistant_tool_calls = vec![];
         let mut tool_messages = vec![];
         for tool_call in tool_calls {
-            match parse_tool(tool_call) {
+            let (tool_call_id, tool_exec_res) = match parse_tool(tool_call) {
                 Ok(tool_call) => {
                     assistant_tool_calls.push(json!({
                         "id": tool_call.id(),
@@ -82,19 +82,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     }));
 
-                    match tool_call.execute().await {
-                        Ok(content) => {
-                            tool_messages.push(json!({
-                               "role": "tool",
-                               "tool_call_id": tool_call.id(),
-                               "content": content
-                            }));
-                        }
-                        Err(err) => eprintln!("{}", err),
-                    }
+                    let tool_exec_res = tool_call
+                        .execute()
+                        .await
+                        .unwrap_or_else(|err| err.to_string());
+                    (tool_call.id().to_string(), tool_exec_res)
                 }
-                Err(err) => eprintln!("{}", err),
-            }
+                Err(err) => ("".to_string(), err.to_string()),
+            };
+            tool_messages.push(json!({
+               "role": "tool",
+               "tool_call_id": tool_call_id,
+               "content": tool_exec_res
+            }));
         }
 
         let assistant_message = json!({
