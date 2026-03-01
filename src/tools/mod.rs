@@ -1,3 +1,4 @@
+pub mod bash;
 pub mod read;
 pub mod write;
 
@@ -5,7 +6,7 @@ use std::collections::HashMap;
 
 use anyhow::{Ok, Result, anyhow};
 
-use crate::tools::{read::ReadTool, write::WriteTool};
+use crate::tools::{bash::BashTool, read::ReadTool, write::WriteTool};
 
 pub trait Tool {
     fn func_desc(&self) -> &'static serde_json::Value;
@@ -19,6 +20,7 @@ pub trait Tool {
 pub enum ToolCall {
     Read(ReadTool),
     Write(WriteTool),
+    Bash(BashTool),
 }
 
 impl Tool for ToolCall {
@@ -26,6 +28,7 @@ impl Tool for ToolCall {
         match self {
             ToolCall::Read(t) => t.func_desc(),
             ToolCall::Write(t) => t.func_desc(),
+            ToolCall::Bash(t) => t.func_desc(),
         }
     }
 
@@ -33,6 +36,7 @@ impl Tool for ToolCall {
         match self {
             ToolCall::Read(t) => t.name(),
             ToolCall::Write(t) => t.name(),
+            ToolCall::Bash(t) => t.name(),
         }
     }
 
@@ -40,6 +44,7 @@ impl Tool for ToolCall {
         match self {
             ToolCall::Read(t) => t.id(),
             ToolCall::Write(t) => t.id(),
+            ToolCall::Bash(t) => t.id(),
         }
     }
 
@@ -47,6 +52,7 @@ impl Tool for ToolCall {
         match self {
             ToolCall::Read(t) => t.arguments(),
             ToolCall::Write(t) => t.arguments(),
+            ToolCall::Bash(t) => t.arguments(),
         }
     }
 
@@ -54,6 +60,7 @@ impl Tool for ToolCall {
         match self {
             ToolCall::Read(t) => t.execute().await,
             ToolCall::Write(t) => t.execute().await,
+            ToolCall::Bash(t) => t.execute().await,
         }
     }
 }
@@ -84,6 +91,16 @@ pub fn parse_tool(tool_call: &serde_json::Value) -> Result<ToolCall> {
                 } else {
                     Err(anyhow!(
                         "Missing function Write's `file_path` or `content` arguments: {:#?}",
+                        arguments
+                    ))
+                }
+            }
+            bash::NAME => {
+                if let Some(command) = arguments.get("command") {
+                    Ok(ToolCall::Bash(BashTool::new(id, command)))
+                } else {
+                    Err(anyhow!(
+                        "Missing function Bash's `command` arguments: {:#?}",
                         arguments
                     ))
                 }

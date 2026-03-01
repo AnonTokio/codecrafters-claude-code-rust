@@ -46,7 +46,7 @@ fn build_request(messages: &[Value]) -> Value {
         // "model": "upstage/solar-pro-3:free",
         // "model": "gemini-3-flash-preview-free",
         // "model": "coding-glm-5-free",
-        "tools": [*tools::read::FUNC_DESC, *tools::write::FUNC_DESC]
+        "tools": [*tools::read::FUNC_DESC, *tools::write::FUNC_DESC, *tools::bash::FUNC_DESC]
     })
 }
 
