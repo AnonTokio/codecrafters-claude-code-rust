@@ -7,7 +7,7 @@ use tokio::fs;
 
 use crate::tools::Tool;
 
-pub static NAME: &str = "Read";
+pub const NAME: &str = "Read";
 lazy_static! {
     pub static ref FUNC_DESC: serde_json::Value = json!({
         "type": "function",

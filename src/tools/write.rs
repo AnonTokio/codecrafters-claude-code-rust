@@ -14,7 +14,7 @@ pub struct WriteTool {
     content: String,
 }
 
-pub static NAME: &str = "Write";
+pub const NAME: &str = "Write";
 lazy_static! {
     pub static ref FUNC_DESC: serde_json::Value = json!({
         "type": "function",

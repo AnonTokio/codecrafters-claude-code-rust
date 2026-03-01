@@ -66,7 +66,7 @@ pub fn parse_tool(tool_call: &serde_json::Value) -> Result<ToolCall> {
     {
         let arguments: HashMap<String, String> = serde_json::from_str(arguments)?;
         match name {
-            "Read" => {
+            read::NAME => {
                 if let Some(file_path) = arguments.get("file_path") {
                     Ok(ToolCall::Read(ReadTool::new(id, file_path)))
                 } else {
@@ -76,7 +76,7 @@ pub fn parse_tool(tool_call: &serde_json::Value) -> Result<ToolCall> {
                     ))
                 }
             }
-            "Write" => {
+            write::NAME => {
                 if let Some(file_path) = arguments.get("file_path")
                     && let Some(content) = arguments.get("content")
                 {
