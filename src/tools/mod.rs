@@ -64,7 +64,7 @@ pub fn parse_tool(tool_call: &serde_json::Value) -> Result<ToolCall> {
         && let Some(name) = func.get("name").and_then(|v| v.as_str())
         && let Some(arguments) = func.get("arguments").and_then(|v| v.as_str())
     {
-        let arguments: HashMap<&str, &str> = serde_json::from_str(arguments)?;
+        let arguments: HashMap<String, String> = serde_json::from_str(arguments)?;
         match name {
             "Read" => {
                 if let Some(file_path) = arguments.get("file_path") {

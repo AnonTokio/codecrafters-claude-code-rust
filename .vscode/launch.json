@@ -9,7 +9,7 @@
             "type": "lldb",
             "request": "launch",
             "cargo": {
-                "cwd": "${workspaceFolder}/debug",
+                "cwd": "${workspaceFolder}/debug/write",
                 "args": [
                     "run",
                     "--bin=codecrafters-claude-code"
@@ -18,7 +18,7 @@
             "envFile": "${workspaceFolder}/.env",
             "args": [
                 "-p",
-                "Find the chemical expiry period in months from README.md. Respond with only a number."
+                "Use README.md to create the file needed. File should have 1 line."
             ],
         },
         {
