@@ -9,7 +9,7 @@
             "type": "lldb",
             "request": "launch",
             "cargo": {
-                "cwd": "${workspaceFolder}/debug/write",
+                "cwd": "${workspaceFolder}/debug/bash",
                 "args": [
                     "run",
                     "--bin=codecrafters-claude-code"
@@ -18,7 +18,7 @@
             "envFile": "${workspaceFolder}/.env",
             "args": [
                 "-p",
-                "Use README.md to create the file needed. File should have 1 line."
+                "List project files using ls and delete the old readme file."
             ],
         },
         {
