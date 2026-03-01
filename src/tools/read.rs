@@ -10,21 +10,21 @@ use crate::tools::Tool;
 pub static NAME: &str = "Read";
 lazy_static! {
     pub static ref FUNC_DESC: serde_json::Value = json!({
-      "type": "function",
-      "function": {
-        "name": "Read",
-        "description": "Read and return the contents of a file",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "file_path": {
-              "type": "string",
-              "description": "The path to the file to read"
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description": "Read and return the contents of a file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path to the file to read"
+                    }
+                },
+                "required": ["file_path"]
             }
-          },
-          "required": ["file_path"]
         }
-      }
     });
 }
 
